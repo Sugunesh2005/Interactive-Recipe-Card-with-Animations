@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chocolate Cake Recipe</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      background: #f9f9fb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      color: #333;
+    }
+
+
+    .recipe-card {
+      background: #fff;
+      width: 90%;
+      max-width: 700px;
+      padding: 2rem;
+      border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .recipe-card:hover {
+      transform: scale(1.02);
+    }
+
+
+    h1 {
+      font-size: 2rem;
+      color: #442c2e;
+      margin-bottom: 1rem;
+    }
+
+    .recipe-image {
+      width: 100%;
+      height: auto;
+      border-radius: 12px;
+      margin-bottom: 1rem;
+    }
+
+
+    .info {
+      margin-bottom: 1rem;
+      font-size: 1rem;
+      color: #666;
+    }
+
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.7rem;
+      margin-bottom: 1.5rem;
+    }
+
+    button {
+      background: #6d4c41;
+      color: #fff;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+      font-size: 0.95rem;
+    }
+
+    button:hover {
+      background: #8d6e63;
+      transform: translateY(-2px);
+    }
+
+    section {
+      text-align: left;
+      margin-top: 1rem;
+      animation: fadeIn 0.6s ease forwards;
+    }
+
+    h2 {
+      margin-bottom: 0.5rem;
+      color: #4e342e;
+    }
+
+    ul,
+    ol {
+      margin-left: 1.2rem;
+      line-height: 1.8;
+    }
+
+    li {
+      transition: color 0.3s ease, transform 0.2s ease;
+    }
+
+    li:hover {
+      color: #8d6e63;
+      transform: translateX(4px);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .active-step {
+      background-color: #f5c6aa;
+      border-left: 4px solid #d96f32;
+      padding-left: 10px;
+      transition: background-color 0.3s ease, border-left 0.3s ease;
+    }
+
+
+
+    .progress-container {
+      width: 100%;
+      height: 8px;
+      background: #eee;
+      border-radius: 5px;
+      overflow: hidden;
+      margin-bottom: 1rem;
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background: #6d4c41;
+      transition: width 0.5s ease;
+    }
+
+
+    .timer {
+      font-weight: bold;
+      color: #442c2e;
+      margin-top: 1rem;
+    }
+
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+
+    @media (max-width: 600px) {
+      .recipe-card {
+        padding: 1.5rem;
+      }
+
+      h1 {
+        font-size: 1.6rem;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="recipe-card">
+    <h1>Chocolate Cake</h1>
+    <img src="chocolate-cake.jpg" alt="Chocolate Cake" class="recipe-image">
+
+    <div class="info">
+      <p><strong>Prep Time:</strong> 30 mins | <strong>Servings:</strong> 6</p>
+    </div>
+
+    <div class="buttons">
+      <button id="toggle-ingredients">Show Ingredients</button>
+      <button id="toggle-steps">Show Steps</button>
+      <button id="start-cooking">Start Cooking</button>
+      <button id="print-recipe">Print Recipe</button>
+    </div>
+
+    <div class="progress-container">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+
+    <section id="ingredients" class="hidden">
+      <h2>Ingredients</h2>
+      <ul>
+        <li>1½ cups all-purpose flour</li>
+        <li>1 cup sugar</li>
+        <li>½ cup cocoa powder</li>
+        <li>1 tsp baking powder</li>
+        <li>2 eggs</li>
+        <li>1 cup milk</li>
+        <li>½ cup butter</li>
+        <li>1 tsp vanilla extract</li>
+      </ul>
+    </section>
+
+    <section id="steps" class="hidden">
+      <h2>Steps</h2>
+      <ol>
+        <li>Preheat oven to 180°C (350°F).</li>
+        <li>Mix flour, sugar, cocoa, and baking powder.</li>
+        <li>Add eggs, milk, and vanilla; mix until smooth.</li>
+        <li>Pour batter into a greased baking pan.</li>
+        <li>Bake for 30 minutes or until done.</li>
+        <li>Let cool, frost if desired, and serve!</li>
+      </ol>
+    </section>
+
+    <div id="timer" class="timer hidden">Time Left: <span id="time">00:30</span></div>
+  </div>
+
+  <script>
+
+    const toggleIngredientsBtn = document.getElementById('toggle-ingredients');
+    const toggleStepsBtn = document.getElementById('toggle-steps');
+    const startCookingBtn = document.getElementById('start-cooking');
+    const printBtn = document.getElementById('print-recipe');
+
+    const ingredientsSection = document.getElementById('ingredients');
+    const stepsSection = document.getElementById('steps');
+    const stepsList = Array.from(document.querySelectorAll('#steps ol li'));
+    const progressBar = document.getElementById('progress-bar');
+
+    const timerContainer = document.getElementById('timer');
+    const timeDisplay = document.getElementById('time');
+
+
+    let currentStep = -1;
+    let timerInterval = null;
+    let prepMinutes = 30;
+    let totalSteps = stepsList.length;
+    let cookingStarted = false;
+
+
+    function showSection(section) {
+      section.classList.remove('hidden');
+    }
+    function hideSection(section) {
+      section.classList.add('hidden');
+    }
+    function toggleSection(section) {
+      section.classList.toggle('hidden');
+    }
+    function updateProgress() {
+      if (totalSteps === 0) return;
+      const percent = ((currentStep + 1) / totalSteps) * 100;
+      progressBar.style.width = `${percent}%`;
+    }
+    function clearStepHighlights() {
+      stepsList.forEach(li => li.classList.remove('active-step'));
+    }
+    function highlightStep(index) {
+      clearStepHighlights();
+      if (index >= 0 && index < stepsList.length) {
+        stepsList[index].classList.add('active-step');
+      }
+      updateProgress();
+    }
+
+
+    function formatTime(seconds) {
+      const mm = Math.floor(seconds / 60).toString().padStart(2, '0');
+      const ss = (seconds % 60).toString().padStart(2, '0');
+      return `${mm}:${ss}`;
+    }
+
+
+    function startTimer(minutes) {
+
+      if (timerInterval) clearInterval(timerInterval);
+
+      let remaining = minutes * 60;
+      timerContainer.classList.remove('hidden');
+      timeDisplay.textContent = formatTime(remaining);
+
+      timerInterval = setInterval(() => {
+        remaining -= 1;
+        if (remaining < 0) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          timeDisplay.textContent = "00:00";
+          return;
+        }
+        timeDisplay.textContent = formatTime(remaining);
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+
+    toggleIngredientsBtn.addEventListener('click', () => {
+      toggleSection(ingredientsSection);
+
+      toggleIngredientsBtn.textContent = ingredientsSection.classList.contains('hidden') ? 'Show Ingredients' : 'Hide Ingredients';
+    });
+
+
+    toggleStepsBtn.addEventListener('click', () => {
+      toggleSection(stepsSection);
+      toggleStepsBtn.textContent = stepsSection.classList.contains('hidden') ? 'Show Steps' : 'Hide Steps';
+    });
+
+
+    startCookingBtn.addEventListener('click', () => {
+
+      if (!cookingStarted) {
+        cookingStarted = true;
+        currentStep = 0;
+        highlightStep(currentStep);
+        startCookingBtn.textContent = 'Next Step';
+
+        showSection(stepsSection);
+        showSection(ingredientsSection);
+
+
+        startTimer(prepMinutes);
+
+      } else {
+
+        if (currentStep < totalSteps - 1) {
+          currentStep += 1;
+          highlightStep(currentStep);
+        } else {
+
+          clearStepHighlights();
+          startCookingBtn.textContent = 'Start Cooking';
+          cookingStarted = false;
+          currentStep = -1;
+          updateProgress();
+
+          stopTimer();
+
+        }
+      }
+    });
+
+
+    printBtn.addEventListener('click', () => {
+      window.print();
+    });
+
+
+    (function init() {
+
+      if (!ingredientsSection.classList.contains('hidden')) {
+        hideSection(ingredientsSection);
+        toggleIngredientsBtn.textContent = 'Show Ingredients';
+      } else {
+        toggleIngredientsBtn.textContent = 'Show Ingredients';
+      }
+      if (!stepsSection.classList.contains('hidden')) {
+        hideSection(stepsSection);
+        toggleStepsBtn.textContent = 'Show Steps';
+      } else {
+        toggleStepsBtn.textContent = 'Show Steps';
+      }
+
+
+      timerContainer.classList.add('hidden');
+
+
+      progressBar.style.width = '0%';
+
+
+    })();
+
+  </script>
+</body>
+
+</html>
